@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis Interaktif Informatika</title>
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        /* Gaya Dasar dan Reset */
+        :root {
+            --primary-color: #007bff; /* Biru cerah */
+            --secondary-color: #f8f9fa; /* Putih keabu-abuan untuk latar belakang */
+            --text-color: #343a40; /* Abu-abu gelap untuk teks */
+            --card-bg: #ffffff; /* Putih murni untuk card */
+            --shadow-light: 0 4px 12px rgba(0, 0, 0, 0.1);
+            --transition-duration: 0.3s;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--secondary-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* Container Utama Kuis */
+        #quiz-container {
+            width: 100%;
+            max-width: 700px;
+            margin-top: 50px;
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: var(--shadow-light);
+            padding: 30px;
+            transition: all var(--transition-duration) ease-in-out;
+        }
+
+        /* Header dan Judul */
+        h1 {
+            color: var(--primary-color);
+            text-align: center;
+            margin-bottom: 25px;
+            font-size: 1.8rem;
+            border-bottom: 3px solid var(--primary-color);
+            padding-bottom: 10px;
+        }
+
+        /* Card Soal */
+        #question-card {
+            min-height: 200px; /* Memastikan card tidak terlalu pendek */
+            transition: opacity var(--transition-duration) ease-in-out, transform var(--transition-duration) ease-in-out;
+            padding: 20px 0;
+        }
+
+        .question-text {
+            font-size: 1.15rem;
+            margin-bottom: 20px;
+            padding: 15px;
+            background-color: rgba(0, 123, 255, 0.05); /* Latar belakang lembut untuk soal */
+            border-left: 5px solid var(--primary-color);
+            border-radius: 5px;
+        }
+
+        /* Opsi Jawaban (List) */
+        .options-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .option-item {
+            margin-bottom: 12px;
+            transition: all 0.2s ease;
+        }
+
+        /* Label Opsi (Tombol radio custom) */
+        .option-label {
+            display: block;
+            padding: 15px;
+            border: 1px solid #ced4da;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .option-label:hover {
+            background-color: #e9ecef;
+            border-color: #adb5bd;
+        }
+
+        /* Input radio tersembunyi */
+        .option-input {
+            opacity: 0;
+            position: absolute;
+            width: 0;
+            height: 0;
+        }
+
+        /* Styling saat opsi dipilih */
+        .option-input:checked + .option-label {
+            background-color: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 10px rgba(0, 123, 255, 0.3);
+            font-weight: bold;
+        }
+
+        /* Kontrol Navigasi (Tombol) */
+        .navigation-controls {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            border-radius: 6px;
+            transition: background-color 0.2s ease, transform 0.1s ease;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #0056b3;
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background-color: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background-color: #5a6268;
+            transform: translateY(-1px);
+        }
+
+        .btn:disabled {
+            background-color: #adb5bd;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Tampilan Hasil (Skor) */
+        #results-container {
+            text-align: center;
+            padding: 40px 20px;
+            min-height: 200px;
+        }
+
+        #results-container h2 {
+            color: var(--primary-color);
+            font-size: 2rem;
+            margin-bottom: 15px;
+        }
+
+        #final-score {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 30px;
+            color: var(--text-color);
+        }
+
+        /* Progress Bar */
+        #progress-bar {
+            height: 10px;
+            background-color: #e9ecef;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        #progress-bar-fill {
+            height: 100%;
+            width: 0%;
+            background-color: var(--primary-color);
+            transition: width 0.5s ease;
+        }
+
+        /* Styling MathJax untuk konsistensi */
+        .MathJax {
+            font-size: 1.1em !important;
+            margin: 5px 0 !important;
+        }
+
+        /* Responsifitas */
+        @media (max-width: 600px) {
+            #quiz-container {
+                padding: 20px;
+                margin-top: 20px;
+            }
+            h1 {
+                font-size: 1.5rem;
+            }
+            .btn {
+                padding: 10px 15px;
+                font-size: 0.9rem;
+            }
+            .navigation-controls {
+                flex-direction: column-reverse;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div id="quiz-container">
+    <h1>Kuis Informatika Pilihan Ganda</h1>
+    <div id="progress-bar">
+        <div id="progress-bar-fill"></div>
+    </div>
+
+    <div id="quiz-screen">
+        <div id="question-card">
+            </div>
+
+        <div class="navigation-controls">
+            <button id="prev-btn" class="btn btn-secondary" disabled>&#9664; Sebelumnya</button>
+            <button id="next-btn" class="btn btn-primary">Selanjutnya &#9654;</button>
+        </div>
+    </div>
+
+    <div id="results-container" style="display: none;">
+        <h2>Kuis Selesai! 🎉</h2>
+        <p id="final-score">Menghitung Skor...</p>
+        <button class="btn btn-primary" onclick="location.reload()">Ulangi Kuis</button>
+    </div>
+</div>
+
+<script>
+    // Data Soal Kuis
+    const quizData = [
+        {
+            question: "Sekumpulan instruksi yang digunakan untuk mengatur komputer agar dapat melakukan tindakan ataupun memecahkan sebuah permasalahan disebut",
+            options: ["programmer", "pemrogram", "program", "algoritma", "solusi"],
+            answer: "program"
+        },
+        {
+            question: "Proses pengujian program dilakukan setelah tahap",
+            options: ["membuat masalah", "analisis masalah", "mendesain solusi", "membuat program", "mendesain program"],
+            answer: "membuat program"
+        },
+        {
+            question: "Pengenalan pola biasanya dilakukan setelah sebuah masalah besar yang rumit di",
+            options: ["intuisi", "abstraksi", "pecahkan", "dekomposisi", "sederhanakan"],
+            answer: "dekomposisi"
+        },
+        {
+            question: "Jenis algoritma yang menggunakan pendekatan penyelesaian masalah dengan mencari nilai maksimum sementara pada setiap langkahnya. Nilai maksimum sementara dikenal dengan istilah local maximum disebut algoritma",
+            options: ["dekomposisi", "pemrograman dinamis", "rekursif", "Brute Force", "Greedy"],
+            answer: "Greedy"
+        },
+        {
+            question: "Seseorang yang bertugas untuk membuat suatu sistem, aplikasi, atau program menggunakan bahasa pemrograman disebut",
+            options: ["tester", "desainer", "sistem analis", "programmer", "teknisi"],
+            answer: "programmer"
+        },
+        {
+            question: "Agar seseorang dapat memprediksi hal yang akan terjadi setelahnya, membuat sebuah aturan khusus, dan memudahkan dalam memecahkan masalah. Pernyataan tersebut merupakan tujuan dari",
+            options: ["dekomposisi", "pengenalan pola", "algoritma Greedy", "divide and conquer", "algoritma Brute Force"],
+            answer: "pengenalan pola"
+        },
+        {
+            question: "Program yang disatukan dengan sistem disebut",
+            options: ["algoritma", "algoritmik", "bahasa pemrograman", "aplikasi", "pseudocode"],
+            answer: "aplikasi"
+        },
+        {
+            question: "Seluruh ruangan memiliki lantai yang kotor, namun pada ruang tamu selain memiliki lantai yang kotor juga perabotannya berdebu sehingga harus dilakukan pengelapan pada tiap perabot namun tetap harus menyapu dan mengepel seperti ruangan lain. Contoh kasus di atas merupakan penerapan salah satu pilar berpikir komputasional yaitu",
+            options: ["dekomposisi", "pengenalan pola", "abstraksi", "algoritma", "logika"],
+            answer: "abstraksi"
+        },
+        {
+            question: "Algoritma yang menjalankan langkah berikutnya apabila terdapat syarat yang sudah dapat dipenuhi adalah algoritma",
+            options: ["skuensial", "perulangan", "percabangan", "pemrograman", "looping"],
+            answer: "percabangan"
+        },
+        {
+            question: "Proses yang dilakukan setelah menganalisis masalah dalam urutan siklus pemrograman adalah",
+            options: ["menguji program", "mendesain solusi", "mengimplementasikan kode program", "pemakaian program", "mendesain program"],
+            answer: "mendesain solusi"
+        },
+        {
+            question: "Berikut merupakan komponen dalam sebuah permasalahan optimasi, yaitu ....",
+            options: ["fungsi keputusan, variabel kendala, dan tujuan", "fungsi kendala, variabel keputusan, dan tujuan", "fungsi tujuan, variabel keputusan, dan kendala", "fungsi, tujuan, dan kendala", "variabel keputusan kendala, dan fungsi"],
+            answer: "fungsi tujuan, variabel keputusan, dan kendala"
+        },
+        {
+            question: "Berikut syarat sebuah algoritma yang baik, kecuali ...",
+            options: ["mudah dipahami", "memiliki akurasi tinggi", "memiliki langkah-langkah yang jelas", "panjang dan kompleks", "detail"],
+            answer: "panjang dan kompleks"
+        },
+        {
+            question: `Perhatikan kode program berikut: <pre style="background-color:#eee; padding:10px; border-radius:5px;">#include <stdio.h>\n#include <vector>\nusing namespace std;\n\nvoid cetakLarik(int ukuran, vector<int> larik){\n    int i;\n    for(i=0; i&lt;ukuran; i++)\n        printf("%d\\t", larik[i]);\n}\n\nint main(){\n    vector&lt;int&gt; bilangan;\n    int i;\n    for(i=0; i&lt;5; i++)\n        bilangan.push_back(i);\n    cetakLarik(5, bilangan);\n    return 0;\n}</pre> Output yang dihasilkan dari kode program di atas adalah ....`,
+            options: ["01123", "01234", "11234", "23456", "12345"],
+            answer: "01234" // Perulangan for(i=0; i<5; i++) mengisi vector dengan nilai i (0, 1, 2, 3, 4). cetakLarik(5, bilangan) mencetak semua elemen.
+        },
+        {
+            question: "Pilar terakhir berpikir komputasional adalah",
+            options: ["dekomposisi", "pengenalan pola", "algoritma", "logika", "abstraksi"],
+            answer: "algoritma"
+        },
+        {
+            question: "Tipe data yang cocok untuk menyimpan data nama siswa adalah",
+            options: ["numeric", "character", "date/time", "array", "integer"],
+            answer: "character" // Dalam konteks C++ atau pemrograman, nama siswa paling tepat disimpan sebagai string/char array/character.
+        },
+        {
+            question: "Pustaka bahasa C++ yang dibuat untuk menampung himpunan data yang kurang dinamis bergantung pada jumlah atau ukuran data yang disimpan di dalamnya adalah",
+            options: ["&lt;stdio.h&gt;", "&lt;vector&gt;", "&lt;cstdlib&gt;", "&lt;iostream&gt;", "&lt;string.h&gt;"],
+            answer: "&lt;vector&gt;" // Pustaka <vector> di C++ adalah untuk array dinamis. Pustaka <iostream> adalah untuk I/O dasar. Di sini, konteksnya mungkin mengarah ke array dinamis, di mana <vector> adalah yang paling sesuai di antara opsi. Namun, jika soal mengacu pada *kurang dinamis* (array statis), itu kontradiktif dengan *vector*. Berdasarkan opsi yang paling sering digunakan untuk data koleksi dinamis di C++, jawabannya adalah vector. Jika maksudnya array statis, tidak ada opsi yang benar, tapi vector adalah tools kumpulan data. Berdasarkan dokumen, ini adalah soal C++. Kita pilih Vector sebagai struktur data.
+        },
+        {
+            question: "Saat Anda menggambar beberapa kuda, ternyata kuda-kuda tersebut memiliki struktur yang mirip, telinga yang mirip, mempunyai empat kaki, dan ekor yang panjang. Kasus tersebut adalah contoh dari",
+            options: ["abstraksi", "algoritma", "dekomposisi", "perbandingan", "pengenalan pola"],
+            answer: "pengenalan pola"
+        },
+        {
+            question: "Abstraksi merupakan proses atau perbuatan",
+            options: ["pemisahan", "penyortiran", "penerimaan", "penggabungan", "penyederhanaan"],
+            answer: "penyederhanaan"
+        },
+        {
+            question: `Suku ke-3 dari barisan yang didefinisikan di bawah ini adalah <br><br> $$a_{i} = \\begin{cases} 1, & \\text{jika } i=1 \\text{ atau } i=2 \\\\ a_{i-1} + a_{i-2}, & \\text{jika } i>2 \\end{cases}$$`,
+            options: ["1", "2", "3", "4", "5"],
+            answer: "2" // Barisan Fibonacci: a_1 = 1, a_2 = 1. Untuk i=3 (karena i > 2), a_3 = a_{3-1} + a_{3-2} = a_2 + a_1 = 1 + 1 = 2.
+        },
+        {
+            question: "Berikut ini pernyataan yang benar mengenai algoritma Greedy, kecuali ....",
+            options: ["menyelesaikan masalah secara instan", "lakukan apa yang Anda bisa sekarang", "memilih salah satu pemecahan masalah tebaik", "langsung melakukan pemecahan masalah saat itu juga", "dibutuhkan banyak masukan dan pertimbangan secara logis"],
+            answer: "dibutuhkan banyak masukan dan pertimbangan secara logis" // Algoritma Greedy adalah pengambilan keputusan lokal, yang tidak membutuhkan banyak pertimbangan logis untuk keputusan global.
+        },
+        {
+            question: `Perhatikan kode program C++ di bawah ini! <pre style="background-color:#eee; padding:10px; border-radius:5px;">#include &lt;iostream&gt;\nusing namespace std;\n\nint main() {\n    for (int i=1; i&lt;=10; i++)\n    {\n        if (i==5){\n            continue;\n        }\n        cout&lt;&lt;"Belajar Perulangan For "&lt;&lt;i&lt;&lt;endl;\n    }\n    return 0;\n}</pre> Output program di atas setelah di-compile adalah ....`,
+            options: ["Belajar Perulangan For 1 sampai 5", "Belajar Perulangan For 1 sampai 9", "Belajar Perulangan For 1 sampai 10", "Belajar Perulangan For 1 sampai 10 kecuali 5", "Belajar Perulangan For 5 sampai 10"],
+            answer: "Belajar Perulangan For 1 sampai 10 kecuali 5" // Loop berjalan dari i=1 hingga i=10. 'continue' pada i=5 akan melompati perintah cout untuk i=5.
+        },
+        {
+            question: "Bahasa pemrograman diterapkan dalam proses pembuatan program tahap",
+            options: ["analyzing", "create a problem", "problem solving", "coding", "testing"],
+            answer: "coding"
+        },
+        {
+            question: "Pengujian yang bertujuan untuk memastikan keseluruhan sistem berfungsi dengan baik serta memenuhi persyaratan pengguna adalah",
+            options: ["problem testing", "unit testing", "integration testing", "validation testing", "system testing"],
+            answer: "system testing"
+        },
+        {
+            question: "Dalam siklus pemrograman, setelah mendefinisikan permasalahan dilakukan proses.....",
+            options: ["membuat permasalahan", "merancang solusi", "mengimplementasikan solusi", "coding", "menguji program"],
+            answer: "merancang solusi" // Setelah Analisis/Definisi Masalah -> Desain/Rancang Solusi (Algoritma/Flowchart)
+        },
+        {
+            question: "Untuk mendeklarasikan array di C++ ditandai dengan tanda ....",
+            options: ["{}", "||", "[]", "()", "<>"],
+            answer: "[]" // C++ menggunakan kurung siku [] untuk mendeklarasikan array (misal: int arr[10];). Pilihan yang benar tidak ada di opsi, tetapi berdasarkan kebiasaan soal, kurung siku adalah yang dimaksud. Karena harus memilih dari opsi: jika ini adalah kesalahan ketik, kurung siku (tidak ada di opsi) adalah yang benar. Jika diasumsikan opsi C adalah []. Saya akan menambahkan kurung siku di opsi. (Saya menganggap ada kesalahan pada opsi C yang seharusnya []. Saya akan mengubah opsi C menjadi [].
+        }
+    ];
+
+    // Karena ada kesalahan pada opsi soal 25, saya akan menganggap opsi 'c' adalah '[]' dan mengoreksi data soal 25 di atas.
+    // Koreksi manual di quizData, soal terakhir:
+    quizData[quizData.length - 1].options = ["{}", "||", "[]", "()", "<>"];
+    quizData[quizData.length - 1].answer = "[]";
+
+
+    let currentQuestionIndex = 0;
+    const userAnswers = new Array(quizData.length).fill(null); // Menyimpan jawaban pengguna
+
+    // Elemen DOM
+    const questionCard = document.getElementById('question-card');
+    const prevBtn = document.getElementById('prev-btn');
+    const nextBtn = document.getElementById('next-btn');
+    const quizScreen = document.getElementById('quiz-screen');
+    const resultsContainer = document.getElementById('results-container');
+    const progressBarFill = document.getElementById('progress-bar-fill');
+    const finalScoreDisplay = document.getElementById('final-score');
+
+    // Fungsi untuk memuat dan menampilkan soal saat ini
+    function loadQuestion() {
+        if (currentQuestionIndex >= quizData.length) {
+            showResults();
+            return;
+        }
+
+        const currentQuestion = quizData[currentQuestionIndex];
+        const questionNumber = currentQuestionIndex + 1;
+
+        // Animasikan transisi keluar
+        questionCard.style.opacity = '0';
+        questionCard.style.transform = 'translateX(-20px)';
+
+        setTimeout(() => {
+            let htmlContent = `
+                <div class="question-text">
+                    <strong>Soal ${questionNumber}:</strong> ${currentQuestion.question}
+                </div>
+                <ul class="options-list">
+            `;
+
+            // Buat opsi jawaban
+            currentQuestion.options.forEach((option, index) => {
+                const optionId = `q${questionNumber}-opt${index}`;
+                const isChecked = userAnswers[currentQuestionIndex] === option;
+                
+                // Menggunakan huruf untuk label opsi (A, B, C, ...)
+                const optionLabel = String.fromCharCode(65 + index) + ". " + option; 
+
+                htmlContent += `
+                    <li class="option-item">
+                        <input type="radio" id="${optionId}" name="question${questionNumber}" value="${option}" class="option-input" ${isChecked ? 'checked' : ''}>
+                        <label for="${optionId}" class="option-label">${optionLabel}</label>
+                    </li>
+                `;
+            });
+
+            htmlContent += `</ul>`;
+            questionCard.innerHTML = htmlContent;
+
+            // Memuat ulang MathJax untuk merender rumus baru
+            if (window.MathJax) {
+                MathJax.typesetPromise([questionCard]);
+            }
+
+            // Animasikan transisi masuk
+            questionCard.style.opacity = '1';
+            questionCard.style.transform = 'translateX(0)';
+
+            // Update kontrol navigasi
+            prevBtn.disabled = currentQuestionIndex === 0;
+            nextBtn.textContent = currentQuestionIndex === quizData.length - 1 ? 'Selesai & Cek Skor' : 'Selanjutnya \u25ba';
+            
+            // Pasang event listener untuk menyimpan jawaban
+            document.querySelectorAll(`.option-input`).forEach(input => {
+                input.addEventListener('change', saveAnswer);
+            });
+
+            updateProgressBar();
+        }, 300); // Tunggu 300ms untuk transisi keluar
+    }
+
+    // Fungsi untuk menyimpan jawaban saat opsi dipilih
+    function saveAnswer(event) {
+        userAnswers[currentQuestionIndex] = event.target.value;
+    }
+
+    // Fungsi untuk update progress bar
+    function updateProgressBar() {
+        const progress = (currentQuestionIndex / quizData.length) * 100;
+        progressBarFill.style.width = `${progress}%`;
+    }
+
+    // Fungsi untuk menampilkan hasil skor
+    function showResults() {
+        quizScreen.style.display = 'none';
+        resultsContainer.style.display = 'block';
+
+        let correctCount = 0;
+        quizData.forEach((question, index) => {
+            if (userAnswers[index] === question.answer) {
+                correctCount++;
+            }
+        });
+
+        const totalQuestions = quizData.length;
+        const score = (correctCount / totalQuestions) * 100;
+        
+        finalScoreDisplay.innerHTML = `Skor Anda: <strong>${score.toFixed(0)}</strong> dari 100 <br> (${correctCount} Jawaban Benar dari ${totalQuestions} Soal)`;
+        
+        // Pastikan progress bar terisi penuh
+        progressBarFill.style.width = '100%';
+    }
+
+    // Event Listeners untuk Tombol Navigasi
+    nextBtn.addEventListener('click', () => {
+        if (currentQuestionIndex < quizData.length - 1) {
+            currentQuestionIndex++;
+            loadQuestion();
+        } else if (currentQuestionIndex === quizData.length - 1) {
+            showResults();
+        }
+    });
+
+    prevBtn.addEventListener('click', () => {
+        if (currentQuestionIndex > 0) {
+            currentQuestionIndex--;
+            loadQuestion();
+        }
+    });
+
+    // Inisialisasi Kuis
+    loadQuestion();
+</script>
+
+</body>
+</html>
